@@ -74,7 +74,11 @@ Watch the TykoZone platform in action:
 
 <!-- Add your YouTube video link below -->
 
-▶️ Watch TykoZone Demo
+
+
+https://github.com/user-attachments/assets/8f9a0208-4a4b-4f31-a03a-f4e228a4049e
+
+
 
 📸 Screenshots
 Add real screenshots of your website here.

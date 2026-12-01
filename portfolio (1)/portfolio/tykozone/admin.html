@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Պատվերներ – Tykozone</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#1c2a3e}
+  header{background:#1f4e8c;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+  main{max-width:900px;margin:20px auto;padding:0 16px}
+  #list{display:grid;gap:12px}
+  .o{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px #0001}
+  .o.done{opacity:.55}
+  .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  ul{margin:8px 0;padding-left:20px}
+  button{background:#1f4e8c;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+  small{color:#5b6b82}
+  .o.wait{opacity:.6;border-left:4px solid #e0a800}
+  .tag{font-size:.8rem;padding:2px 8px;border-radius:99px;background:#e8eef7}
+  .tag.paid{background:#d8f2df}
+  .tag.bad{background:#fbe0e0}
+  #sellers h2{margin:0 0 8px;font-size:1.05rem}
+  #sellers .o{margin-bottom:8px}
+  .stg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stg select,.stg input{padding:6px;border:1px solid #cdd8e8;border-radius:6px}.stg input{flex:1;min-width:140px}
+  .sbtn{background:#fff;color:#1f4e8c;border:1px solid #1f4e8c;margin-left:6px}
+</style>
+</head>
+<body>
+<header><strong>Պատվերներ</strong><button onclick="load();loadSellers()">Թարմացնել</button></header>
+<main><section id="wh"></section><section id="sellers"></section><div id="list"><p>Բեռնվում է…</p></div></main>
+<script>
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function payTag(o){
+  const p=o.payment||{method:'cod'};
+  if(p.method!=='card') return '<span class="tag">💵 Վճարում ստանալիս</span>';
+  if(p.status==='paid') return p.demo?'<span class="tag bad">🧪 ԹԵՍՏԱՅԻՆ վճարում (գումար չի ստացվել)</span>':'<span class="tag paid">💳 Վճարված է քարտով</span>';
+  if(p.status==='failed') return '<span class="tag bad">💳 Վճարումը չկատարվեց</span>';
+  return '<span class="tag">💳 Սպասում է վճարման</span>';
+}
+async function load(){
+  const r=await fetch('/api/admin/orders'); const os=await r.json();
+  document.getElementById('list').innerHTML=os.length?os.map(o=>`
+  <div class="o ${o.status==='done'?'done':''} ${o.status==='awaiting_payment'?'wait':''}">
+    <div class="row"><strong>№${o.id} · ${esc(o.name)}</strong><small>${new Date(o.createdAt).toLocaleString('hy-AM')}</small></div>
+    <div>${payTag(o)}</div>
+    <div>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · 📍 ${esc(o.address)}</div>
+    <ul>${o.items.map(i=>`<li>${esc(i.name)} × ${i.qty} — ${(i.price*i.qty).toLocaleString('en-US').replace(/,/g,' ')} ֏</li>`).join('')}</ul>
+    <div class="row"><strong>Ընդամենը՝ ${o.total.toLocaleString('en-US').replace(/,/g,' ')} ֏</strong>
+    ${o.status==='awaiting_payment'?'':`<button onclick="toggle(${o.id})">${o.status==='done'?'Վերաբացել':'Կատարված է'}</button>`}</div>
+    ${o.status==='awaiting_payment'?'':`<div class="stg"><select id="s${o.id}">${[['new','Նոր պատվեր'],['processing','Պատրաստվում է'],['shipped','Ուղարկված է'],['delivered','Առաքված է']].map(([k,l])=>`<option value="${k}" ${(o.stage||(o.status==='done'?'delivered':'new'))===k?'selected':''}>${l}</option>`).join('')}</select><input id="n${o.id}" maxlength="200" placeholder="Նշում հաճախորդի համար" value="${esc(o.note||'')}"><button onclick="setStage(${o.id})">Պահել փուլը</button></div>`}
+  </div>`).join(''):'<p>Պատվերներ դեռ չկան։</p>';
+}
+async function loadSellers(){
+  const r=await fetch('/api/admin/sellers'); const ss=await r.json();
+  const lbl={pending:'⏳ Սպասում է',approved:'✅ Հաստատված',blocked:'⛔ Արգելափակված'};
+  document.getElementById('sellers').innerHTML=ss.length?'<h2>Վաճառողներ</h2>'+ss.map(s=>`
+  <div class="o"><div class="row"><strong>${esc(s.shop)}</strong><span class="tag ${s.status==='approved'?'paid':s.status==='blocked'?'bad':''}">${lbl[s.status]||esc(s.status)}</span></div>
+    <small>${esc(s.name||'')} · ${esc(s.email)} · 📞 ${esc(s.phone)} · ապրանքներ՝ ${s.products}</small>
+    <div class="row" style="margin-top:8px"><span></span><span>
+      ${s.status!=='approved'?`<button data-e="${esc(s.email)}" data-s="approved">Հաստատել</button>`:''}
+      ${s.status!=='blocked'?`<button class="sbtn" data-e="${esc(s.email)}" data-s="blocked">Արգելափակել</button>`:''}
+    </span></div></div>`).join(''):'';
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;
+  await fetch('/api/admin/sellers/'+b.dataset.s,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:b.dataset.e})});loadSellers();});
+async function setStage(id){await fetch(`/api/admin/orders/${id}/stage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stage:document.getElementById('s'+id).value,note:document.getElementById('n'+id).value})});load();}
+async function toggle(id){await fetch(`/api/admin/orders/${id}/done`,{method:'POST'});load();}
+load();loadSellers();
+async function loadWh(){
+  const r=await fetch('/api/admin/warehouse-workers'); const ws=await r.json();
+  const grp=(role,title,link)=>'<h2 style="margin:12px 0 8px;font-size:1.05rem">'+title+' (<a href="'+link+'">'+link+'</a>)</h2><div class="o">'+
+   ws.filter(w=>w.role===role).map(w=>`<div class="row" style="margin-bottom:6px"><span>${esc(w.email)}</span><button class="sbtn" onclick="whDel('${esc(w.email)}')">Հեռացնել</button></div>`).join('')+
+   `<div class="stg"><input id="m-${role}" type="email" placeholder="Email"><input id="p-${role}" type="text" placeholder="Գաղտնաբառ (6+ նիշ)"><button onclick="whAdd('${role}')">Ավելացնել / փոխել գաղտնաբառը</button></div></div>`;
+  document.getElementById('wh').innerHTML=grp('warehouse','📦 Պահեստի աշխատողներ','/warehouse')+grp('courier','🚚 Առաքիչներ','/courier');
+}
+async function whAdd(role){const r=await fetch('/api/admin/warehouse-workers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,email:document.getElementById('m-'+role).value,password:document.getElementById('p-'+role).value})});
+  if(!r.ok){alert((await r.json()).error);return}loadWh();}
+async function whDel(e){if(!confirm(e+' հեռացնե՞լ'))return;const r=await fetch('/api/admin/warehouse-workers',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})});if(!r.ok)alert((await r.json()).error);loadWh();}
+loadWh();
+</script>
+</body>
+</html>

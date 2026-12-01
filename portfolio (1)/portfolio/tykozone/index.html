@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tykozone – օրթոպեդիկ պարագաներ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#">Tykozone</a>
+    <input id="search" class="search" type="search" placeholder="Փնտրել…" aria-label="Փնտրել ապրանք">
+    <div class="loc">
+      <button id="locBtn" class="loc-btn" type="button" aria-haspopup="dialog" aria-label="Choose your location">
+        📍 <span id="locShort">Հայաստան</span> <small>▾</small>
+      </button>
+    </div>
+    <button id="accBtn" class="loc-btn" type="button" aria-label="Մուտք / հաշիվ">👤 <span id="accLabel">Մուտք</span></button>
+    <label class="sel" title="Արժույթ">
+      <select id="currency" aria-label="Արժույթ"></select>
+    </label>
+    <button id="openCart" class="cart-btn" aria-label="Բացել զամբյուղը">
+      <svg class="cart-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 8H6.1"/>
+        <circle cx="10" cy="20.5" r="1.4"/><circle cx="18" cy="20.5" r="1.4"/>
+      </svg>
+      <span id="cartCount" class="badge">0</span>
+    </button>
+  </header>
+
+  <section class="hero" aria-roledescription="carousel" aria-label="Գլխավոր բանալիներ">
+    <div class="slides" id="slides">
+      <div class="slide active">
+        <div class="slide-text">
+          <h1>Օրթոպեդիկ պարագաներ՝ հարմար և առանց ցավի շարժվելու համար</h1>
+          <p>Մեջքի, ծնկի և ոտքերի հարմարանքներ, օրթոպեդիկ բարձեր և հենակներ։ Առաքում՝ <span id="heroLoc"></span>։</p>
+          <a class="btn" href="#products">Դիտել ապրանքները</a>
+        </div>
+      </div>
+    </div>
+    <button class="hero-nav prev" id="heroPrev" type="button" aria-label="Նախորդը">‹</button>
+    <button class="hero-nav next" id="heroNext" type="button" aria-label="Հաջորդը">›</button>
+    <div class="dots" id="heroDots"></div>
+  </section>
+
+  <main>
+    <div id="filters" class="filters" role="group" aria-label="Կատեգորիաներ"></div>
+    <div id="sellerBar" class="seller-bar" hidden></div>
+    <section id="products" class="grid" aria-live="polite"></section>
+    <p id="empty" class="empty" hidden>Ոչինչ չգտնվեց։ Փորձիր այլ բառ կամ ընտրիր «Բոլորը»։</p>
+  </main>
+
+  <footer class="foot">© <span id="year"></span> Tykozone · <span id="footLoc"></span><br>Ընտրությունից առաջ խորհրդակցեք բժշկի հետ։<br><a href="/seller">Վաճառողի էջ · վաճառել Tykozone-ում</a></footer>
+
+  <div id="overlay" class="overlay" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Զամբյուղ">
+    <div class="drawer-head">
+      <h2>Զամբյուղ</h2>
+      <button id="closeCart" class="icon-btn" aria-label="Փակել">✕</button>
+    </div>
+    <ul id="cartList" class="cart-list"></ul>
+    <p id="cartEmpty" class="empty">Զամբյուղը դատարկ է։ Ավելացրու ապրանք ցուցակից։</p>
+    <div class="drawer-foot">
+      <div class="total"><span>Ընդամենը</span><strong id="cartTotal">0 ֏</strong></div>
+      <form id="orderForm" class="order" hidden>
+        <input name="name" type="hidden">
+        <input name="phone" type="hidden">
+        <input name="address" type="hidden">
+        <div class="pay-opts">
+          <label><input type="radio" name="payment" value="cod" checked> Վճարել ստանալիս</label>
+          <label id="cardOpt"><input type="radio" name="payment" value="card"> Վճարել հիմա քարտով (IDBank)</label>
+        </div>
+        <div id="cardsBox" class="cards-box" hidden>
+          <p id="demoNote" class="pay-note" hidden>🧪 Թեստային ռեժիմ. իրական գումար չի գանձվում, քարտի տվյալները չեն պահվում։</p>
+          <p class="pay-note">Քարտով վճարումը կատարվում է IDBank-ի (idbank.am) անվտանգ էջում։ Այնտեղ կարող ես կցել նոր քարտ և հաջորդ անգամ ընտրել պահվածներից։</p>
+          <div id="cardsList" class="pay-opts"></div>
+        </div>
+        <button class="btn" type="submit">Հաստատել պատվերը</button>
+      </form>
+      <button id="clearCart" class="link-btn" type="button">Դատարկել զամբյուղը</button>
+    </div>
+  </aside>
+
+  <div id="payModal" class="modal-wrap" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <div class="modal-head">
+        <h2 id="payTitle">Պատվեր</h2>
+        <button id="payClose" class="modal-x" type="button" aria-label="Փակել">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="payText" class="modal-note"></p>
+        <p id="payTotal" class="modal-note" hidden></p>
+        <div class="modal-foot"><button id="payGo" class="btn" type="button" hidden>Կցել քարտը և վճարել</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="locModal" class="modal-wrap" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="locTitle">
+      <div class="modal-head">
+        <h2 id="locTitle">Choose your location</h2>
+        <button id="locClose" class="modal-x" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">Delivery options and delivery speeds may vary for different locations</p>
+        <div id="addrBox">
+          <div id="acctRow" class="acct-row" hidden><span>Hello, <strong id="acctName"></strong></span><a href="/account" class="link-btn">📦 My orders</a> <button id="signOut" class="link-btn" type="button">Sign out</button></div>
+          <p class="addr-title">Your addresses</p>
+          <ul id="addrList" class="addr-list"></ul>
+          <p id="addrEmpty" class="modal-note" hidden>No saved addresses yet. Add one below.</p>
+          <div class="zip-row">
+            <input id="addrInput" class="m-field" type="text" placeholder="Add an address" autocomplete="off" aria-label="New address">
+            <button id="addrAdd" class="o-btn" type="button">Add</button>
+          </div>
+        </div>
+        <div class="or"><span>or enter a city or district</span></div>
+        <div class="zip-row">
+          <input id="locInput" class="m-field" type="text" list="locList" placeholder="Type a city or district" autocomplete="off" aria-label="City or district"><datalist id="locList"></datalist>
+          <button id="locApply" class="o-btn" type="button">Apply</button>
+        </div>
+        <div class="or"><span>or ship outside Armenia</span></div>
+        <select id="locCountry" class="m-field m-full" aria-label="Country"></select>
+        <div class="modal-foot"><button id="locDone" class="y-btn" type="button">Done</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-wrap" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="modal-head">
+        <h2 id="authTitle">Sign in</h2>
+        <button id="authClose" class="modal-x" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" role="tablist">
+          <button id="tabIn" class="tab" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="tabUp" class="tab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="authForm" class="auth-form" novalidate>
+          <input id="authName" name="name" class="m-field" type="text" placeholder="Your name" autocomplete="name" hidden>
+          <input name="email" class="m-field" type="email" placeholder="Email" autocomplete="email" required>
+          <input name="password" class="m-field" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" required>
+          <p id="authOk" class="auth-ok" role="status"></p>
+          <p id="authErr" class="auth-err" role="alert"></p>
+          <button id="authSubmit" class="y-btn y-wide" type="submit">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="script.js"></script>
+</body>
+</html>

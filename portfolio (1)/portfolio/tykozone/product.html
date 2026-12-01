@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ապրանք – Tykozone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">Tykozone</a>
+    <span style="margin-right:auto"></span>
+    <a class="cart-btn" href="/?cart=1" style="text-decoration:none">🛒 Զամբյուղ <span class="badge" id="cartCount">0</span></a>
+  </header>
+  <main class="pg" id="pg"><p>Բեռնվում է…</p></main>
+<script>
+const CART_KEY='shop_cart_v1', PREFS_KEY='shop_prefs_v1', SESSION_KEY='shop_token_v2';
+const CURRENCIES={AMD:{symbol:'֏',rate:1,after:true},USD:{symbol:'$',rate:390},EUR:{symbol:'€',rate:450},RUB:{symbol:'₽',rate:4.8,after:true}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let prefs={currency:'AMD'};try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFS_KEY))||{})}catch(e){}
+function money(amd){const c=CURRENCIES[prefs.currency]||CURRENCIES.AMD;const t=(amd/c.rate).toLocaleString('en-US',{maximumFractionDigits:c.rate===1?0:2}).replace(/,/g,' ');return c.after?t+' '+c.symbol:c.symbol+t}
+const token=()=>{try{return localStorage.getItem(SESSION_KEY)}catch(e){return null}};
+const loadCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY))||{}}catch(e){return {}}};
+const saveCart=c=>{try{localStorage.setItem(CART_KEY,JSON.stringify(c))}catch(e){}};
+const cartCount=()=>Object.values(loadCart()).reduce((a,b)=>a+b,0);
+async function api(path,method='GET',body){
+  const h={'Content-Type':'application/json'};if(token())h.Authorization='Bearer '+token();
+  const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Սխալ');e.status=r.status;throw e}return d;
+}
+function stars(avg,n){
+  if(!n)return '<span class="stars none">☆☆☆☆☆</span>';
+  const f=Math.round(avg);return `<span class="stars"><span class="on">${'★'.repeat(f)}</span><span class="off">${'★'.repeat(5-f)}</span> <small>${avg} / 5 · ${n} գնահատական</small></span>`;
+}
+let P=null,ALL=[],mine=0;
+const id=+new URLSearchParams(location.search).get('id');
+
+function render(){
+  const p=P, seller=p.sellerName||p.shop||'Tykozone';
+  const out=typeof p.stock==='number'&&p.stock<=0;
+  document.title=p.name+' – Tykozone';
+  const others=ALL.filter(x=>x.id!==p.id&&(x.shop||'Tykozone')===(p.shop||'Tykozone')).slice(0,8);
+  $('#pg').innerHTML=`
+    <a class="pg-back" href="/">← Բոլոր ապրանքները</a>
+    <section class="pg-main">
+      <div class="pg-img" style="background:${esc(p.bg||'#e8f0fa')}"><img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace(/\.(jpe?g|png|webp)(\?.*)?$/i,'.svg')}else this.style.display='none'"></div>
+      <div class="pg-info">
+        <p class="muted" style="margin:0">${esc(p.category)}</p>
+        <h1>${esc(p.name)}</h1>
+        <p id="stars" style="margin:4px 0;font-size:1.1rem">${stars(p.rating,p.ratingCount)}</p>
+        <p class="pg-seller">👤 Վաճառող՝ <strong>${esc(seller)}</strong>${p.sellerName&&p.shop?` <span class="muted">· խանութ՝ ${esc(p.shop)}</span>`:''}</p>
+        ${typeof p.stock==='number'?`<p class="p-stock ${p.stock<=5?'low':''}">${out?'Սպառվել է':'Մնացել է՝ '+p.stock+' հատ'}</p>`:''}
+        <p class="pg-price">${p.oldPrice?`<s>${money(p.oldPrice)}</s> `:''}${money(p.price)}</p>
+        ${p.description?`<p>${esc(p.description)}</p>`:''}
+        <div class="pg-actions">
+          <button class="btn" id="add" type="button" ${out?'disabled':''}>${out?'Սպառվել է':'Ավելացնել զամբյուղ'}</button>
+          <a class="btn ghost" href="/?seller=${encodeURIComponent(p.shop||'Tykozone')}">Այս վաճառողի բոլոր ապրանքները</a>
+        </div>
+        <div id="note"></div>
+        <div class="pm-rate" style="margin-top:16px"><span>Քո գնահատականը՝</span>
+          <span class="rate-pick" id="pick">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=mine?'on':''}" aria-label="${n} աստղ">★</button>`).join('')}</span> <small id="rmsg"></small></div>
+      </div>
+    </section>
+    ${others.length?`<section class="pg-more"><h2>${esc(seller)}՝ այլ ապրանքներ</h2><div class="pg-grid">${others.map(o=>`<a class="pg-card" href="/product?id=${o.id}"><div class="t" style="background:${esc(o.bg||'#e8f0fa')}"><img src="${esc(o.image)}" alt="" loading="lazy" onerror="this.style.display='none'"></div><div class="b"><strong>${esc(o.name)}</strong><br>${money(o.price)}</div></a>`).join('')}</div></section>`:''}`;
+  $('#cartCount').textContent=cartCount();
+  const note=(m,err)=>{$('#note').innerHTML=m?`<p class="pg-note ${err?'err':''}">${m}</p>`:''};
+  $('#add').onclick=()=>{
+    if(!token()){note('Գնելու համար նախ <a href="/?login=1">մուտք գործիր կամ գրանցվիր</a>։',true);return}
+    const cart=loadCart(), have=cart[p.id]||0;
+    if(typeof p.stock==='number'&&have+1>p.stock){note('Մնացել է ընդամենը '+p.stock+' հատ։',true);return}
+    cart[p.id]=have+1;saveCart(cart);$('#cartCount').textContent=cartCount();
+    note('Ավելացվեց զամբյուղ։ <a href="/?cart=1">Բացել զամբյուղը →</a>');
+  };
+  $('#pick').onclick=async e=>{
+    const b=e.target.closest('[data-star]');if(!b)return;const n=+b.dataset.star,m=$('#rmsg');
+    if(!token()){m.innerHTML='Գնահատելու համար <a href="/?login=1">մուտք գործիր</a>։';return}
+    try{
+      const r=await api('/api/rate','POST',{productId:p.id,stars:n});
+      mine=r.mine;p.rating=r.rating;p.ratingCount=r.ratingCount;
+      $('#pick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.star<=n));
+      $('#stars').innerHTML=stars(r.rating,r.ratingCount);m.textContent='Շնորհակալություն։';
+    }catch(err){m.textContent=err.status===401?'Մուտքդ ավարտվել է, նորից մուտք գործիր։':err.message}
+  };
+}
+function renderNotFound(){
+  document.title='Ապրանք – Tykozone';
+  $('#cartCount').textContent=cartCount();
+  $('#pg').innerHTML=`
+    <a class="pg-back" href="/">← Բոլոր ապրանքները</a>
+    <p class="pg-note err" style="margin-top:1.5rem">Ապրանքը չգտնվեց:</p>`;
+}
+(async()=>{
+  try{
+    ALL=await (await fetch('/products.json')).json();
+    P=ALL.find(x=>x.id===id);
+    if(!P){renderNotFound();return}
+    if(token()){try{mine=(await api('/api/my-ratings'))[P.id]||0}catch(e){}}
+    render();
+  }catch(e){$('#pg').innerHTML='<p>Չհաջողվեց բեռնել ապրանքը։ Թարմացրու էջը։</p>'}
+})();
+</script>
+</body>
+</html>

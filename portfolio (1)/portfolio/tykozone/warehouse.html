@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Պահեստ – Tykozone</title>
+<style>
+  :root{--b:#1f4e8c;--bg:#f4f7fb;--t:#1c2a3e;--m:#5b6b82;--ok:#1e8e4e;--warn:#e0a800;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}
+  header{background:var(--b);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+  header strong{font-size:1.1rem}
+  main{max-width:960px;margin:0 auto;padding:14px 12px 40px}
+  button{font:inherit;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--b);color:#fff}
+  button.ghost{background:#fff;color:var(--b);border:1px solid var(--b)}
+  header button{background:#fff;color:var(--b)}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{background:#fff;color:var(--b);border:1px solid var(--b)}
+  .tabs button.on{background:var(--b);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px #0001}
+  .stat b{display:block;font-size:1.5rem}
+  .stat small{color:var(--m)}
+  .bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .bar input,.bar select{padding:10px;border:1px solid #cdd8e8;border-radius:8px;font:inherit;flex:1;min-width:150px}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001;border-left:5px solid var(--warn)}
+  .card.packed{border-left-color:var(--ok);opacity:.7}
+  .card.shipped{border-left-color:#999;opacity:.5}
+  .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:.8rem;padding:2px 9px;border-radius:99px;background:#e8eef7}
+  .tag.ok{background:#d8f2df}.tag.bad{background:#fbe0e0}.tag.warn{background:#fff1c2}
+  small,.m{color:var(--m)}
+  .items{margin:10px 0;display:grid;gap:8px}
+  .it{display:flex;gap:12px;align-items:center;padding:8px;border:1px solid #e3eaf4;border-radius:10px;background:#fafcff}
+  .it label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}
+  .it input{width:26px;height:26px;flex:none}
+  .it img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#e3ecf9;flex:none}
+  .it .n{flex:1;font-weight:600}
+  .it .q{font-size:1.5rem;font-weight:800;color:var(--b);white-space:nowrap}
+  .it.chk .n{text-decoration:line-through;opacity:.5}
+  .it.chk{background:#eef9f1}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .acts button.big{flex:1;min-width:180px;padding:14px;font-weight:700;background:var(--ok)}
+  .acts button.big.undo{background:#fff;color:var(--m);border:1px solid #cdd8e8}
+  .stock-row{display:flex;gap:12px;align-items:center;background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 1px 3px #0001}
+  .stock-row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#e3ecf9}
+  .stock-row .n{flex:1}
+  .stock-row input{width:90px;padding:10px;border:1px solid #cdd8e8;border-radius:8px;font:inherit;text-align:center}
+  .stock-row.low{border-left:5px solid var(--bad)}
+  .empty{text-align:center;color:var(--m);padding:30px}
+  .codecard{display:flex;gap:14px;align-items:center;background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+  .codecard img{width:150px;height:150px;object-fit:cover;border-radius:10px;background:#e3ecf9;flex:none}
+  .codecard .cd{font-size:1.3rem;font-weight:700;letter-spacing:1px;color:#1f5fbf}
+  .codecard.nf{border-left:5px solid var(--bad)}
+  @media(max-width:520px){.codecard img{width:100px;height:100px}}
+  .bc{display:inline-block;margin-top:4px;text-align:center;background:#fff;border:1px solid #e1e8f3;border-radius:6px;padding:3px 6px}
+  .bc svg{display:block;width:150px;height:34px}
+  .bc b{font:700 .72rem monospace;letter-spacing:1px}
+  .pk{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .pk span{font-size:.78rem;padding:2px 8px;border-radius:99px;background:#eef9f1;color:#1b7a3a;font-weight:700}
+  .pk span.sh{background:#eaf1fb;color:#1f5fbf}
+  .lbl-wrap{display:flex;flex-wrap:wrap;gap:6px}
+  .lbl{width:58mm;height:40mm;box-sizing:border-box;border:1px dashed #999;background:#fff;padding:2mm 3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;page-break-inside:avoid;break-inside:avoid;overflow:hidden;color:#000}
+  .lbl .ln{font-size:9pt;font-weight:700;line-height:1.1;max-height:2.3em;overflow:hidden}
+  .lbl svg{width:100%;height:17mm}
+  .lbl .lc{font:700 10pt monospace;letter-spacing:1px}
+  .lbl .lp{font-size:9pt;font-weight:700}
+  #lblModal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:10px}
+  #lblModal .box{background:#fff;border-radius:14px;padding:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+  #lblModal .box .rw{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+  #lblModal .box input[type=number]{width:80px;padding:8px;border:1px solid #cdd8e8;border-radius:8px;font:inherit;text-align:center}
+  #printArea{display:none}
+  @media print{body.pl>*:not(#printArea){display:none!important}body.pl #printArea{display:block}body.pl .lbl{border:none}@page{margin:4mm}}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c2a3e;color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+  @media print{header,.tabs,.bar,.stats,.acts,.toast,.card:not(.printing){display:none!important}.card.printing{box-shadow:none;border:1px solid #000}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><strong>📦 Պահեստ</strong><span id="upd" class="m" style="color:#cfe0f7;font-size:.8rem"></span><span><button onclick="refresh()">Թարմացնել</button> <button onclick="logout()">Ելք</button></span></header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="tabs">
+    <button id="t-todo" class="on" onclick="tab('todo')">🕘 Հավաքելու</button>
+    <button id="t-packed" onclick="tab('packed')">✅ Փաթեթավորված</button>
+    <button id="t-way" onclick="tab('way')">🚚 Ճանապարհին <span id="wayN"></span></button>
+    <button id="t-stock" onclick="tab('stock')">📋 Բոլոր ապրանքները</button>
+  </div>
+  <div class="bar"><input id="q" type="search" placeholder="Որոնել՝ №, անուն, ապրանք…" oninput="render()"></div>
+  <div id="view"><p class="empty">Բեռնվում է…</p></div>
+</main>
+<div id="lblModal"><div class="box">
+  <div class="row"><strong>🏷 Շտրիխ կոդի պիտակներ</strong><button class="ghost" onclick="closeLbl()">✕</button></div>
+  <div class="rw"><label>Հատ (յուրաքանչյուր ապրանքից)՝ <input id="lblQty" type="number" min="1" max="500" value="1" oninput="drawLbl()"></label>
+  <label><input id="lblPrice" type="checkbox" checked onchange="drawLbl()"> Գինը</label>
+  <label><input id="lblName" type="checkbox" checked onchange="drawLbl()"> Անունը</label></div>
+  <div id="lblPrev" class="lbl-wrap"></div>
+  <div class="rw"><button class="big" onclick="printLbl()" style="padding:12px 20px;font-weight:700">🖨 Տպել</button><small class="m">Պիտակի չափ՝ 58×40 մմ (տպիչի թղթի չափը դիր նույնը)</small></div>
+</div></div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+<script>
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n).toLocaleString('en-US').replace(/,/g,' ')+' ֏';
+const LOW=5;
+let orders=[],products=[],cur='todo';
+const checks=JSON.parse(sessionStorage.getItem('wh_checks')||'{}'); // {orderId:{itemId:true}}
+function saveChecks(){try{sessionStorage.setItem('wh_checks',JSON.stringify(checks))}catch(e){}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
+async function logout(){await fetch('/api/warehouse/logout',{method:'POST'});location.reload()}
+async function api(u,opt){const r=await fetch(u,opt);if(r.status===401){location.reload();throw new Error('Մուտք գործիր')}if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'Սխալ')}return r.json()}
+async function refresh(silent){
+  try{[orders,products]=await Promise.all([api('/api/warehouse/orders'),api('/api/warehouse/products')]);
+    document.getElementById('upd').textContent='Թարմացվեց՝ '+new Date().toLocaleTimeString('hy-AM',{hour:'2-digit',minute:'2-digit'});
+    render();}catch(e){if(!silent)toast('⚠ '+e.message)}
+}
+function tab(t){cur=t;['todo','packed','way','low','stock','code'].forEach(k=>{const e=document.getElementById('t-'+k);if(e)e.classList.toggle('on',k===t)});
+  const q=document.getElementById('q');q.placeholder=t==='code'?'Սկանավորիր շտրիխ կոդը կամ գրիր կոդը՝ 0003…':'Որոնել՝ №, անուն, ապրանք…';
+  if(t==='code')q.focus();render()}
+function stats(){
+  const todo=orders.filter(o=>!o.packed&&!o.shipped);
+  const units=todo.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.qty,0),0);
+  const low=products.filter(p=>p.stock!==null&&p.stock<=LOW).length;
+  document.getElementById('stats').innerHTML=
+   `<div class="stat"><b>${todo.length}</b><small>Հավաքելու պատվեր</small></div>
+    <div class="stat"><b>${units}</b><small>Հավաքելու հատ</small></div>
+    <div class="stat"><b>${orders.filter(o=>o.packed&&!o.shipped).length}</b><small>Սպասում է առաքման</small></div>`;
+  {const n=wayItems().length;document.getElementById('wayN').textContent=n?'('+n+')':''}
+  const ln=document.getElementById('lowN');if(ln)ln.textContent=low?'('+low+')':'';
+}
+function onWay(o){return o.shipped&&o.stage!=='delivered'}
+function wayItems(){const m={};orders.forEach(o=>{const st=onWay(o)?'sh':(o.packed&&!o.shipped?'pk':null);if(!st)return;
+  o.items.forEach(i=>{const e=m[i.id]=m[i.id]||{id:i.id,name:i.name,code:i.code,image:i.image,pk:0,sh:0,ord:[]};e[st]+=i.qty;if(!e.ord.includes(o.id))e.ord.push(o.id)})});
+  return Object.values(m).map(e=>{const p=products.find(x=>x.id===e.id)||{};return{...e,name:p.name||e.name,code:p.code||e.code||'',image:p.image||e.image||'images/1.svg',price:p.price||0,category:p.category||'',shop:p.shop||''}})}
+function waySummary(list){
+  const m={};list.forEach(o=>o.items.forEach(i=>{const r=m[i.id]||(m[i.id]={i,qty:0,ords:[]});r.qty+=i.qty;r.ords.push('№'+o.id)}));
+  const rows=Object.values(m).sort((a,b)=>b.qty-a.qty);
+  if(!rows.length)return '';
+  return `<div class="card"><strong>📦 Ճանապարհին եղած ապրանքները</strong><div class="m" style="margin:4px 0 8px">Ընդամենը՝ ${rows.reduce((a,r)=>a+r.qty,0)} հատ · ${rows.length} տեսակ</div>`+
+   rows.map(r=>`<div class="stock-row" style="box-shadow:none;border:1px solid #e1e8f3"><img src="/${esc(r.i.image)}" alt="" onerror="this.src='/images/1.svg'"><div class="n"><b>${esc(r.i.name)}</b><br><small><b>${esc(r.i.code||'')}</b> · ${esc(r.ords.join(', '))}</small></div><b style="font-size:1.2rem">× ${r.qty}</b></div>`).join('')+`</div>`;
+}
+function match(o,q){return !q||('№'+o.id+' '+o.id+' '+o.name+' '+o.phone+' '+o.items.map(i=>(i.code||'')+' '+i.name+' '+i.shop).join(' ')).toLowerCase().includes(q)}
+function pcode(p){return String(p.code||String(p.id).padStart(4,'0')).replace(/^TZ-/i,'')}
+function packedQty(id){let w=0,sh=0;orders.forEach(o=>{if(o.demo)return;const q=o.items.filter(i=>i.id===id).reduce((a,i)=>a+i.qty,0);if(!q)return;if(o.shipped)sh+=q;else if(o.packed)w+=q});return{w,sh}}
+function pkBadges(p){const k=packedQty(p.id);return `<div class="pk"><span>📦 Փաթեթավորված՝ ${k.w} հատ</span><span class="sh">🚚 Ուղարկված՝ ${k.sh} հատ</span></div>`}
+function bcBox(p){const c=pcode(p);return `<div class="bc">${code128svg(c)}<b>${esc(c)}</b></div>`}
+function orderCard(o){
+  const ck=checks[o.id]||{};const all=o.items.every(i=>ck[i.id]);
+  return `<div class="card ${o.shipped?'shipped':o.packed?'packed':''}" id="o${o.id}">
+    <div class="row"><strong>№${o.id} · ${esc(o.name)} ${o.demo?'<span class="tag warn">🧪 Օրինակ</span>':''}</strong><small>${new Date(o.createdAt).toLocaleString('hy-AM')}</small></div>
+    <div class="row" style="margin-top:6px"><span>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span>
+      <span>${o.cod?'<span class="tag warn">💵 Վճարում ստանալիս</span>':'<span class="tag ok">💳 Վճարված է</span>'} ${o.shipped?'<span class="tag">🚚 Ուղարկված է</span>':''}</span></div>
+    <div class="m">📍 ${esc(o.address)}</div>
+    <div class="items">${o.items.map(i=>`
+      <div class="it ${ck[i.id]||o.packed?'chk':''}"><label>
+        <input type="checkbox" ${ck[i.id]||o.packed?'checked':''} ${o.packed?'disabled':''} onchange="chk(${o.id},${i.id},this.checked)">
+        <img src="/${esc(i.image)}" alt="" onerror="this.src='/images/1.svg'">
+        <span class="n">${esc(i.name)}${i.code?`<br><small><b>${esc(i.code)}</b></small>`:''}${i.shop?`<br><small>🏪 ${esc(i.shop)}</small>`:''}${i.stock!==null&&i.stock<=LOW?`<br><small style="color:var(--bad)">Մնացորդ՝ ${i.stock}</small>`:''}</span>
+        <span class="q">× ${i.qty}</span></label></div>`).join('')}</div>
+    <div class="acts">
+      ${!o.packed
+        ? `<button class="big" ${all?'':'disabled style="opacity:.45"'} onclick="packed(${o.id})">✅ Փաթեթավորված է</button>`
+        : !o.shipped
+          ? `<button class="big" onclick="shipped(${o.id})">🚚 Ուղարկված է</button>`
+          : ''}
+      <button class="ghost" onclick="printSlip(${o.id})">🖨 Տպել թերթիկ</button>
+    </div></div>`;
+}
+function codeCard(p){return `<div class="codecard"><img src="/${esc(p.image)}" alt="" onerror="this.src='/images/1.svg'">
+        <div class="n"><div class="cd">${esc(p.code||'—')}</div><b>${esc(p.name)}</b>${p.demo?' <span class="tag warn">ՕՐԻՆԱԿ</span>':''}
+        <br><small>${esc(p.category)}${p.shop?' · 🏪 '+esc(p.shop):''}</small>
+        <br><small>${p.stock===null?'Մնացորդ՝ ∞':'Մնացորդ՝ '+p.stock+' հատ'}</small>
+        ${pkBadges(p)}${bcBox(p)}</div></div>`}
+function render(){
+  stats();
+  const q=document.getElementById('q').value.trim().toLowerCase();const v=document.getElementById('view');
+  document.getElementById('q').style.display='';
+  if(cur==='code'){
+    const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+    const toks=q.split(/[\s,;]+/).filter(Boolean);
+    if(!toks.length){v.innerHTML=products.length?products.map(codeCard).join(''):'<p class="empty">Ապրանք չկա։</p>';return}
+    v.innerHTML=toks.map(t=>{
+      let n=norm(t);if(/^\d+$/.test(n))n='tz'+n.padStart(4,'0');
+      let hits=products.filter(p=>norm(p.code||'')===n);
+      if(!hits.length)hits=products.filter(p=>norm(p.code||'').includes(n));
+      if(!hits.length)return `<div class="codecard nf"><div class="n"><b>«${esc(t)}»</b><br><small>Այս կոդով ապրանք չի գտնվել</small></div></div>`;
+      return hits.map(codeCard).join('');
+    }).join('');
+    return;
+  }
+  if(cur==='stock'||cur==='low'){
+    const list=products.filter(p=>(cur==='stock'||(p.stock!==null&&p.stock<=LOW))&&(!q||((p.code||'')+' '+p.name+' '+p.category+' '+p.shop).toLowerCase().includes(q))).sort((a,b)=>(a.stock===null)-(b.stock===null)||(a.stock??0)-(b.stock??0));
+    v.innerHTML=list.length?(cur==='low'?'<p class="m" style="margin:0 0 10px">Այս ապրանքները վերջանում են՝ համալրիր և գրիր նոր քանակը։</p>':'')+list.map(p=>`<div class="stock-row ${p.stock!==null&&p.stock<=LOW?'low':''}">
+      <img src="/${esc(p.image)}" alt="" onerror="this.src='/images/1.svg'">
+      <div class="n"><b>${esc(p.name)}</b>${p.demo?' <span class="tag warn">ՕՐԻՆԱԿ</span>':''}${p.stock===0?' <span class="tag bad">Սպառված է</span>':p.stock!==null&&p.stock<=LOW?' <span class="tag bad">Քիչ է</span>':''}<br><small><b>${esc(p.code||'')}</b> · ${esc(p.category)}${p.shop?' · 🏪 '+esc(p.shop):''}</small>
+        ${pkBadges(p)}${bcBox(p)}</div>
+      <input id="s${p.id}" type="number" min="0" max="100000" inputmode="numeric" placeholder="∞" value="${p.stock===null?'':p.stock}" onchange="setStock(${p.id})" onkeydown="if(event.key==='Enter')this.blur()"></div>`).join(''):(cur==='low'?'<p class="empty">✅ Բոլոր ապրանքների մնացորդը բավարար է</p>':'<p class="empty">Ապրանք չկա։</p>');
+    return;
+  }
+  if(cur==='way'){
+    const L=wayItems().filter(e=>!q||((e.code||'')+' '+e.name+' '+e.ord.map(x=>'№'+x).join(' ')).toLowerCase().includes(q));
+    const tp=L.reduce((a,e)=>a+e.pk,0),ts=L.reduce((a,e)=>a+e.sh,0);
+    v.innerHTML=L.length?`<p class="m" style="margin:0 0 10px">Ընդամենը՝ <b>${L.length}</b> ապրանք · 📦 սպասում է առաքման՝ <b>${tp}</b> հատ · 🚚 ճանապարհին՝ <b>${ts}</b> հատ</p>`+L.map(e=>`<div class="stock-row">
+      <img src="/${esc(e.image)}" alt="" onerror="this.src='/images/1.svg'">
+      <div class="n"><b>${esc(e.name)}</b><br><small><b>${esc(e.code||'')}</b>${e.category?' · '+esc(e.category):''}${e.shop?' · 🏪 '+esc(e.shop):''}</small>
+        <div class="pk">${e.pk?`<span>📦 Սպասում է առաքման՝ ${e.pk} հատ</span>`:''}${e.sh?`<span class="sh">🚚 Ճանապարհին՝ ${e.sh} հատ</span>`:''}</div>
+        <small class="m">Պատվերներ՝ ${e.ord.map(x=>'№'+x).join(', ')}</small></div>
+      <b style="font-size:1.3rem;color:#1f5fbf">× ${e.pk+e.sh}</b></div>`).join(''):'<p class="empty">🚚 Ճանապարհին ապրանք չկա</p>';
+    return;
+  }
+  const list=orders.filter(o=>match(o,q)&&(cur==='todo'?(!o.packed&&!o.shipped):cur==='way'?onWay(o):(o.packed&&!o.shipped)));
+  if(cur==='todo')list.reverse(); // հինը՝ վերևում (առաջինը պատվիրածը՝ առաջինը հավաքել)
+  v.innerHTML=list.length?(cur==='way'?waySummary(list):'')+list.map(orderCard).join(''):`<p class="empty">${cur==='todo'?'🎉 Հավաքելու պատվեր չկա':cur==='way'?'🚚 Ճանապարհին պատվեր չկա':'Դեռ փաթեթավորված պատվեր չկա'}</p>`;
+}
+
+// ===== Code128 (subset B) շտրիխ կոդ =====
+const C128=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
+function code128svg(text){
+  const vals=[104];let sum=104;
+  [...String(text)].forEach((ch,i)=>{let v=ch.charCodeAt(0)-32;if(v<0||v>95)v=0;vals.push(v);sum+=v*(i+1)});
+  vals.push(sum%103);vals.push(106);
+  let x=10,bars='';// 10 modul հանգիստ գոտի
+  vals.forEach(v=>{const p=C128[v];for(let i=0;i<p.length;i++){const w=+p[i];if(i%2===0)bars+=`<rect x="${x}" y="0" width="${w}" height="60"/>`;x+=w}});
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x+10} 60" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${bars}</g></svg>`;
+}
+let lblItems=[];// [{p:product, n:copies}]
+function openLbl(items){lblItems=items;document.getElementById('lblQty').value=items.length===1?1:1;document.getElementById('lblModal').style.display='flex';drawLbl()}
+function closeLbl(){document.getElementById('lblModal').style.display='none'}
+function lblHTML(){
+  const q=Math.max(1,Math.min(500,+document.getElementById('lblQty').value||1));
+  const sp=document.getElementById('lblPrice').checked,sn=document.getElementById('lblName').checked;
+  return lblItems.map(({p,n})=>{
+    const code=pcode(p);
+    const one=`<div class="lbl">${sn?`<div class="ln">${esc(p.name)}</div>`:'<div></div>'}${code128svg(code)}<div class="lc">${esc(code)}</div>${sp?`<div class="lp">${money(p.price)}</div>`:''}</div>`;
+    return one.repeat(q*(n||1));
+  }).join('');
+}
+function drawLbl(){document.getElementById('lblPrev').innerHTML=lblHTML()}
+function printLbl(){
+  document.getElementById('printArea').innerHTML='<div class="lbl-wrap" style="gap:0">'+lblHTML()+'</div>';
+  document.body.classList.add('pl');window.print();
+  setTimeout(()=>{document.body.classList.remove('pl');document.getElementById('printArea').innerHTML=''},500);
+}
+function lblProduct(id){const p=products.find(x=>x.id===id);if(p)openLbl([{p,n:1}])}
+function lblOrder(oid){
+  const o=orders.find(x=>x.id===oid);if(!o)return;
+  const its=o.items.map(i=>{const p=products.find(x=>x.id===i.id)||{id:i.id,code:i.code,name:i.name,price:i.price||0};return{p,n:i.qty}});
+  openLbl(its);
+}
+function chk(oid,iid,on){(checks[oid]=checks[oid]||{})[iid]=on;saveChecks();render()}
+async function packed(id){
+  try{const r=await api(`/api/warehouse/orders/${id}/packed`,{method:'POST'});
+    if(r.packed)delete checks[id];saveChecks();toast(r.packed?'✅ Նշվեց՝ փաթեթավորված է':'Հետ բացվեց');await refresh(true)}catch(e){toast('⚠ '+e.message)}
+}
+async function shipped(id){
+  try{const r=await api(`/api/warehouse/orders/${id}/shipped`,{method:'POST'});
+    toast(r.shipped?'🚚 Նշվեց՝ ուղարկված է (ճանապարհին)':'Հետ բերվեց');await refresh(true)}catch(e){toast('⚠ '+e.message)}
+}
+async function setStock(id){
+  const v=document.getElementById('s'+id).value;
+  if(v===''){toast('Գրիր քանակը (0 կամ ավելի)');return}
+  try{await api(`/api/warehouse/products/${id}/stock`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stock:v})});toast('💾 Պահվեց');await refresh(true)}catch(e){toast('⚠ '+e.message)}
+}
+function printSlip(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('printing'));
+  const c=document.getElementById('o'+id);if(!c)return;c.classList.add('printing');window.print();setTimeout(()=>c.classList.remove('printing'),500);
+}
+refresh();setInterval(()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type!=='checkbox')return;refresh(true)},30000);
+</script>
+</body>
+</html>

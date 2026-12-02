@@ -44,7 +44,10 @@ Tigran Loretsyan <tigranlor@gmail.com>
 to me
 
 🛍️ TykoZone — Online Shopping Platform
-<p align="center"> <img src="assets/tykozone-logo.png" width="180" alt="TykoZone Logo"> </p>
+<p align="center"> <img src="assets/tykozone-logo.png" 
+                     
+             https://github.com/Loretsyan/portfolio-1-/raw/main/assets/tykozone-logo.png        
+                     width="180" alt="TykoZone Logo"> </p>
 
 <h2 align="center">Welcome to TykoZone 🚀</h2>
 

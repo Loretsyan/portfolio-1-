@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="hy" data-title-key="co_pageTitle">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Առաքիչ – Tykozone</title>
+<style>
+  :root{--b:#1f4e8c;--bg:#f4f7fb;--t:#1c2a3e;--m:#5b6b82;--ok:#1e8e4e;--warn:#e0a800;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t)}
+  header{background:var(--b);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+  header strong{font-size:1.1rem}
+  main{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+  button{font:inherit;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--b);color:#fff}
+  button.ghost{background:#fff;color:var(--b);border:1px solid var(--b)}
+  header button{background:#fff;color:var(--b)}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{background:#fff;color:var(--b);border:1px solid var(--b);flex:1;min-width:120px}
+  .tabs button.on{background:var(--b);color:#fff}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 3px #0001;text-align:center}
+  .stat b{display:block;font-size:1.6rem}
+  .stat small{color:var(--m)}
+  .scan-box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001;border:2px solid var(--b)}
+  .scan-box label{display:block;font-weight:700;margin-bottom:8px;color:var(--b)}
+  .scan-box input{width:100%;padding:16px 14px;font-size:1.25rem;border:2px solid #cdd8e8;border-radius:10px;font:inherit;text-align:center;letter-spacing:.5px}
+  .scan-box input:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px #1f4e8c33}
+  .scan-box .hint{font-size:.85rem;color:var(--m);margin-top:8px;text-align:center}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001;border-left:5px solid #1f5fbf}
+  .card.delivered{border-left-color:var(--ok);opacity:.85}
+  .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:.8rem;padding:2px 9px;border-radius:99px;background:#e8eef7}
+  .tag.ok{background:#d8f2df}.tag.warn{background:#fff1c2}
+  small,.m{color:var(--m)}
+  .items{margin:10px 0;display:grid;gap:6px}
+  .it{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid #e3eaf4;border-radius:8px;background:#fafcff}
+  .it img{width:44px;height:44px;object-fit:cover;border-radius:6px;background:#e3ecf9;flex:none}
+  .it .n{flex:1;font-size:.95rem}
+  .it .q{font-weight:700;color:var(--b)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .acts button.big{flex:1;min-width:160px;padding:14px;font-weight:700;background:var(--ok);font-size:1.05rem}
+  .empty{text-align:center;padding:40px 16px;color:var(--m)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2a3e;color:#fff;padding:14px 22px;border-radius:99px;display:none;z-index:9;font-weight:600;box-shadow:0 4px 20px #0004;max-width:90vw;text-align:center}
+  .toast.ok{background:var(--ok)}
+  .toast.err{background:var(--bad)}
+  a{color:var(--b)}
+</style>
+  <script src="i18n.js"></script>
+</head>
+<body>
+<header>
+  <strong>🚚 <span data-i18n="co_name">Առաքիչ</span></strong>
+  <span id="upd" class="m" style="color:#cfe0f7;font-size:.8rem"></span>
+  <span>
+    <button onclick="refresh()" data-i18n="wh_refresh">Թարմացնել</button>
+    <button onclick="logout()" data-i18n="wh_out">Ելք</button>
+  </span>
+  <span id="langSwitch"></span>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+
+  <div class="scan-box">
+    <label data-i18n="co_scanLbl">📷 Սքանավորիր ապրանքի կոդը</label>
+    <input id="scan" type="text" inputmode="text" autocomplete="off" placeholder="Ապրանքի համարը՝ 3 կամ 0003…" data-i18n-ph="co_scanPh" autofocus>
+    <div class="hint" data-i18n="co_hint">Հավաքիր ապրանքի համարը՝ կերևան պատվերները · Enter՝ նշել առաքված</div>
+  </div>
+
+  <div class="tabs">
+    <button id="t-way" class="on" onclick="tab('way')">🚚 <span data-i18n="wh_tab_way">Ճանապարհին</span> <span id="wayN"></span></button>
+    <button id="t-del" onclick="tab('del')">✅ <span data-i18n="co_tab_del">Առաքված է</span> <span id="delN"></span></button>
+  </div>
+
+  <div id="view"><p class="empty" data-i18n="wh_loading">Բեռնվում է…</p></div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let orders=[],cur='way',scanBusy=false;
+
+function toast(m,ok){const t=document.getElementById('toast');t.textContent=m;t.className='toast '+(ok?'ok':ok===false?'err':'');t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
+async function logout(){await fetch('/api/courier/logout',{method:'POST'});location.reload()}
+async function api(u,opt){const r=await fetch(u,opt);if(r.status===401){location.reload();throw new Error(t('wh_needLogin'))}if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(I18N.tErr(e.error)||t('wh_err'))}return r.json()}
+
+async function refresh(silent){
+  try{
+    orders=await api('/api/courier/orders');
+    document.getElementById('upd').textContent=t('wh_updated',{time:new Date().toLocaleTimeString(I18N.locale(),{hour:'2-digit',minute:'2-digit'})});
+    render();
+  }catch(e){if(!silent)toast('⚠ '+e.message,false)}
+}
+
+function tab(t){cur=t;if(t!=='way'||arguments[1])filt=null;document.getElementById('t-way').classList.toggle('on',t==='way');document.getElementById('t-del').classList.toggle('on',t==='del');render()}
+
+function isOnWay(o){return o.shipped&&o.stage!=='delivered'}
+function isDelivered(o){return o.stage==='delivered'||(o.shipped&&o.stage==='delivered')}
+
+function stats(){
+  const way=orders.filter(isOnWay).length;
+  const del=orders.filter(o=>o.stage==='delivered').length;
+  document.getElementById('stats').innerHTML=
+    `<div class="stat"><b>${way}</b><small>${t('wh_tab_way')}</small></div>
+     <div class="stat"><b>${del}</b><small>${t('co_delToday')}</small></div>`;
+  document.getElementById('wayN').textContent=way?'('+way+')':'';
+  document.getElementById('delN').textContent=del?'('+del+')':'';
+}
+
+function orderCard(o){
+  const del=o.stage==='delivered';
+  return `<div class="card ${del?'delivered':''}" id="o${o.id}">
+    <div class="row"><strong>№${o.id} · ${esc(I18N.tText(o.name))}</strong><small>${new Date(o.createdAt).toLocaleString(I18N.locale())}</small></div>
+    <div class="row" style="margin-top:6px">
+      <span>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span>
+      <span>${o.cod?`<span class="tag warn">${t('wh_cod')}</span>`:`<span class="tag ok">${t('wh_paid')}</span>`}
+      ${del?`<span class="tag ok">${t('co_delivered')}</span>`:`<span class="tag">${t('co_onWay')}</span>`}</span>
+    </div>
+    <div class="m" style="margin-top:4px">📍 ${esc(I18N.tText(o.address))}</div>
+    <div class="items">${o.items.map(i=>`
+      <div class="it">
+        <img src="/${esc(i.image)}" alt="" onerror="this.src='/images/1.svg'">
+        <span class="n">${esc((window.I18N&&I18N.tName?I18N.tName(i):i.name))}<br><small><b>${esc(pcode(i))}</b></small></span>
+        <span class="q">× ${i.qty}</span>
+      </div>`).join('')}</div>
+    ${!del?`<div class="acts"><button class="big" onclick="markDelivered(${o.id})">${t('co_delivered')}</button></div>`:''}
+  </div>`;
+}
+
+function render(){
+  stats();
+  const list=orders.filter(o=>cur==='way'?(isOnWay(o)&&(filt===null||o.items.some(i=>pnum(i)===filt||i.id===filt))):o.stage==='delivered');
+  if(cur==='way')list.sort((a,b)=>a.id-b.id);
+  else list.sort((a,b)=>(b.stageAt||b.createdAt||'').localeCompare(a.stageAt||a.createdAt||''));
+  const v=document.getElementById('view');
+  const fb=(cur==='way'&&filt!==null)?`<div class="row" style="margin-bottom:10px"><span class="tag warn">${t('co_product',{n:String(filt).padStart(4,'0')})}${pname(filt)}</span><button class="ghost" onclick="filt=null;document.getElementById('scan').value='';render()">${t('co_showAll')}</button></div>`:'';
+  v.innerHTML=list.length?fb+list.map(orderCard).join(''):`${cur==='way'&&filt!==null?'':''}<p class="empty">${cur==='way'&&filt!==null?t('co_emptyFilt'):cur==='way'?t('co_emptyWay'):t('co_emptyDel')}</p>`;
+}
+
+async function markDelivered(id){
+  if(scanBusy)return;
+  scanBusy=true;
+  try{
+    const r=await api(`/api/courier/orders/${id}/delivered`,{method:'POST'});
+    if(r.delivered){
+      toast(t('co_tDelivered',{id:id}),true);
+      // մի փոքր ուշ թարմացնել՝ որ օգտագործողը տեսնի
+      setTimeout(()=>refresh(true),400);
+    }else{
+      toast(t('co_tBack'),false);
+      await refresh(true);
+    }
+  }catch(e){toast('⚠ '+e.message,false)}
+  finally{scanBusy=false;document.getElementById('scan').focus()}
+}
+
+const pcode=i=>String(i.code||String(i.id).padStart(4,'0')).replace(/^TZ-/i,'');
+const pname=n=>{for(const o of orders)for(const i of o.items)if(pnum(i)===n||i.id===n)return' · '+esc((window.I18N&&I18N.tName?I18N.tName(i):i.name));return''};
+const pnum=i=>parseInt(String(pcode(i)).replace(/\D/g,''),10);
+let filt=null; // ապրանքի համարով ֆիլտր՝ երբ մի քանի պատվեր կա
+
+function parseScan(raw){
+  const s=String(raw||'').trim();
+  if(!s)return null;
+  const ord=s.match(/^(?:№|#)\s*(\d{1,6})$/);   // պատվեր՝ միայն № կամ # նշանով
+  if(ord)return {order:+ord[1]};
+  const m=s.match(/^(?:TZ[-\s]?)?(\d{1,6})$/i);  // մերկ թիվը՝ ապրանքի համար
+  return m?{product:+m[1]}:null;
+}
+
+function ordersWithProduct(n){
+  return orders.filter(o=>isOnWay(o)&&o.items.some(i=>pnum(i)===n||i.id===n));
+}
+
+async function doScan(){
+  const inp=document.getElementById('scan');
+  const r=parseScan(inp.value);
+  if(!r){toast(t('co_tEnter'),false);inp.select();return}
+  if(r.order!==undefined){
+    const o=orders.find(x=>x.id===r.order);
+    if(!o){toast(t('co_tNF',{id:r.order}),false);inp.select();return}
+    if(o.stage==='delivered'){toast(t('co_tAlready',{id:o.id}),true);inp.value='';return}
+    if(!isOnWay(o)){toast(t('co_tNotYet',{id:o.id}),false);inp.select();return}
+    inp.value='';filt=null;await markDelivered(o.id);return;
+  }
+  const n=r.product;
+  const found=ordersWithProduct(n);
+  if(!found.length){toast(t('co_tNoFor',{n:String(n).padStart(4,'0')}),false);inp.select();return}
+  if(found.length===1){inp.value='';filt=null;await markDelivered(found[0].id);return}
+  filt=n;render();
+  toast(t('co_tMulti'),false);
+}
+
+const scanEl=document.getElementById('scan');
+scanEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doScan()}});
+// թիվը հավաքելիս՝ անմիջապես ցույց է տալիս համապատասխան պատվերները (առանց ինքնուրույն նշելու)
+scanEl.addEventListener('input',()=>{
+  const v=scanEl.value.trim();
+  const r=parseScan(v);
+  filt=(r&&r.product!==undefined)?r.product:null;
+  if(cur!=='way'){tab('way')}else render();
+});
+refresh();
+setInterval(()=>{const a=document.activeElement;if(a&&a.id==='scan'&&a.value)return;refresh(true)},25000);
+scanEl.focus();
+window.addEventListener('langchange',()=>refresh(true));
+</script>
+</body>
+</html>

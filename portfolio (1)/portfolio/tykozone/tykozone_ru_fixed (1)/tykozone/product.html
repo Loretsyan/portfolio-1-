@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="hy" data-title-key="pTitle">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ապրանք – Tykozone</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">Tykozone</a>
+    <span style="margin-right:auto"></span>
+    <a class="cart-btn" href="/?cart=1" style="text-decoration:none">🛒 <span data-i18n="cart">Զամբյուղ</span> <span class="badge" id="cartCount">0</span></a>
+    <span id="langSwitch"></span>
+  </header>
+  <main class="pg" id="pg"><p data-i18n="loading">Բեռնվում է…</p></main>
+<script>
+const CART_KEY='shop_cart_v1', PREFS_KEY='shop_prefs_v1', SESSION_KEY='shop_token_v2';
+const CURRENCIES={AMD:{symbol:'֏',rate:1,after:true},USD:{symbol:'$',rate:390},EUR:{symbol:'€',rate:450},RUB:{symbol:'₽',rate:4.8,after:true}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let prefs={currency:'AMD'};try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFS_KEY))||{})}catch(e){}
+function money(amd){const c=CURRENCIES[prefs.currency]||CURRENCIES.AMD;const t=(amd/c.rate).toLocaleString('en-US',{maximumFractionDigits:c.rate===1?0:2}).replace(/,/g,' ');return c.after?t+' '+c.symbol:c.symbol+t}
+const token=()=>{try{return localStorage.getItem(SESSION_KEY)}catch(e){return null}};
+const loadCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY))||{}}catch(e){return {}}};
+const saveCart=c=>{try{localStorage.setItem(CART_KEY,JSON.stringify(c))}catch(e){}};
+const cartCount=()=>Object.values(loadCart()).reduce((a,b)=>a+b,0);
+async function api(path,method='GET',body){
+  const h={'Content-Type':'application/json'};if(token())h.Authorization='Bearer '+token();
+  const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||t('errGeneric'));e.status=r.status;throw e}return d;
+}
+function stars(avg,n){
+  if(!n)return '<span class="stars none">☆☆☆☆☆</span>';
+  const f=Math.round(avg);return `<span class="stars"><span class="on">${'★'.repeat(f)}</span><span class="off">${'★'.repeat(5-f)}</span> <small>${avg} / 5 · ${n} ${t('ratingsCount')}</small></span>`;
+}
+let P=null,ALL=[],mine=0,VIEW=null;
+const id=+new URLSearchParams(location.search).get('id');
+
+function render(){
+  const p=P, seller=p.sellerName||p.shop||'Tykozone';
+  const out=typeof p.stock==='number'&&p.stock<=0;
+  const nm=I18N.tName(p);document.title=nm+' – Tykozone';
+  const others=ALL.filter(x=>x.id!==p.id&&(x.shop||'Tykozone')===(p.shop||'Tykozone')).slice(0,8);
+  $('#pg').innerHTML=`
+    <a class="pg-back" href="/">${t('allProducts')}</a>
+    <section class="pg-main">
+      <div class="pg-img" style="background:${esc(p.bg||'#e8f0fa')}"><img src="${esc(p.image)}" alt="${esc(nm)}" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace(/\.(jpe?g|png|webp)(\?.*)?$/i,'.svg')}else this.style.display='none'"></div>
+      <div class="pg-info">
+        <p class="muted" style="margin:0">${esc(I18N.tCat(p.category))}</p>
+        <h1>${esc(nm)}</h1>
+        <p id="stars" style="margin:4px 0;font-size:1.1rem">${stars(p.rating,p.ratingCount)}</p>
+        <p class="pg-seller">👤 ${t('sellerColon')} <strong>${esc(seller)}</strong>${p.sellerName&&p.shop?` <span class="muted">· ${t('shop')}: ${esc(p.shop)}</span>`:''}</p>
+        ${typeof p.stock==='number'?`<p class="p-stock ${p.stock<=5?'low':''}">${out?t('soldOut'):t('leftQty',{n:p.stock})}</p>`:''}
+        <p class="pg-price">${p.oldPrice?`<s>${money(p.oldPrice)}</s> `:''}${money(p.price)}</p>
+        ${I18N.tDesc(p)?`<p>${esc(I18N.tDesc(p))}</p>`:''}
+        <div class="pg-actions">
+          <button class="btn" id="add" type="button" ${out?'disabled':''}>${out?t('soldOut'):t('addToCart')}</button>
+          <a class="btn ghost" href="/?seller=${encodeURIComponent(p.shop||'Tykozone')}">${t('sellerAllProducts')}</a>
+        </div>
+        <div id="note"></div>
+        <div class="pm-rate" style="margin-top:16px"><span>${t('yourRating')}</span>
+          <span class="rate-pick" id="pick">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=mine?'on':''}" aria-label="${t('starAria',{n})}">★</button>`).join('')}</span> <small id="rmsg"></small></div>
+      </div>
+    </section>
+    ${others.length?`<section class="pg-more"><h2>${esc(t('moreFrom',{s:seller}))}</h2><div class="pg-grid">${others.map(o=>`<a class="pg-card" href="/product?id=${o.id}"><div class="t" style="background:${esc(o.bg||'#e8f0fa')}"><img src="${esc(o.image)}" alt="" loading="lazy" onerror="this.style.display='none'"></div><div class="b"><strong>${esc(I18N.tName(o))}</strong><br>${money(o.price)}</div></a>`).join('')}</div></section>`:''}`;
+  $('#cartCount').textContent=cartCount();
+  const note=(m,err)=>{$('#note').innerHTML=m?`<p class="pg-note ${err?'err':''}">${m}</p>`:''};
+  $('#add').onclick=()=>{
+    if(!token()){note(t('loginToBuy'),true);return}
+    const cart=loadCart(), have=cart[p.id]||0;
+    if(typeof p.stock==='number'&&have+1>p.stock){note(t('onlyLeftDot',{n:p.stock}),true);return}
+    cart[p.id]=have+1;saveCart(cart);$('#cartCount').textContent=cartCount();
+    note(t('addedOpen'));
+  };
+  $('#pick').onclick=async e=>{
+    const b=e.target.closest('[data-star]');if(!b)return;const n=+b.dataset.star,m=$('#rmsg');
+    if(!token()){m.innerHTML=t('loginToRate');return}
+    try{
+      const r=await api('/api/rate','POST',{productId:p.id,stars:n});
+      mine=r.mine;p.rating=r.rating;p.ratingCount=r.ratingCount;
+      $('#pick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.star<=n));
+      $('#stars').innerHTML=stars(r.rating,r.ratingCount);m.textContent=t('thanks');
+    }catch(err){m.textContent=err.status===401?t('sessionEnded'):err.message}
+  };
+}
+function renderNotFound(){
+  document.title=t('pTitle');
+  $('#cartCount').textContent=cartCount();
+  $('#pg').innerHTML=`
+    <a class="pg-back" href="/">${t('allProducts')}</a>
+    <p class="pg-note err" style="margin-top:1.5rem">${t('notFound')}</p>`;
+}
+(async()=>{
+  try{
+    ALL=await (await fetch('/products.json')).json();I18N.learnCats(ALL);
+    P=ALL.find(x=>x.id===id);
+    if(!P){VIEW=renderNotFound;renderNotFound();return}
+    if(token()){try{mine=(await api('/api/my-ratings'))[P.id]||0}catch(e){}}
+    VIEW=render;render();
+  }catch(e){$('#pg').innerHTML='<p>'+esc(t('loadProductFail'))+'</p>'}
+})();
+window.addEventListener('langchange',()=>{if(VIEW)VIEW()});
+</script>
+</body>
+</html>

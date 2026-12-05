@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Վաճառողի էջ – Tykozone</title>
+<style>
+  :root{--ink:#0e1c38;--paper:#f2f5fb;--line:#d6dfee;--brand:#1b3a73;--brand-dark:#122a56;--sun:#d6e8fb;--muted:#5a6a86;--danger:#b3261e;--ok:#1a7f37}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans Armenian","Segoe UI",Arial,sans-serif;line-height:1.5}
+  button,input,select{font:inherit}
+  header{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(12px,4vw,32px);background:var(--brand);color:#fff}
+  header a{color:#fff;text-decoration:none;font-weight:800;font-size:1.15rem}
+  header .who{display:flex;gap:10px;align-items:center;font-size:.9rem;min-width:0}
+  header .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:20px clamp(12px,4vw,32px) 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  h1,h2,h3{margin:0 0 10px}h1{font-size:1.35rem}h2{font-size:1.1rem}h3{font-size:1rem}
+  .muted{color:var(--muted);font-size:.9rem}
+  .btn{padding:10px 18px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+  .btn:hover{background:var(--brand-dark)}.btn:disabled{opacity:.6;cursor:default}
+  .btn.light{background:var(--sun);color:var(--ink)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:#fff;color:var(--danger);border:1px solid var(--line)}
+  .btn.sm{padding:6px 12px;font-size:.88rem}
+  .field{display:grid;gap:4px;margin-bottom:12px}
+  .field label{font-size:.88rem;font-weight:700}
+  input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+  .tab[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .err{min-height:1.3em;margin:6px 0 0;color:var(--danger);font-size:.9rem}
+  .ok{color:var(--ok);font-size:.9rem}
+  .notice{padding:12px 14px;border-radius:10px;background:#fff3cd;color:#6b5200}
+  .notice.bad{background:#fbe0e0;color:#7a1410}
+  .plist{display:grid;gap:10px}
+  .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .prow img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#e8f0fa;display:block}
+  .prow.off{opacity:.6}
+  .prow .nm{font-weight:700;overflow-wrap:anywhere}
+  .prow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#e8eef7;font-size:.78rem}
+  .tag.green{background:#d8f2df}.tag.red{background:#fbe0e0}
+  .imgrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .imgrow img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#e8f0fa;border:1px solid var(--line)}
+  .order{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:10px}
+  .order.done{opacity:.55}
+  .status-wrap{max-width:960px;margin:26px auto}
+  .status-success{display:flex;gap:16px;align-items:center;background:#effaf2;border:1px solid #8ed5a2;border-radius:14px;padding:18px 20px;margin-bottom:22px}
+  .status-check{flex:0 0 48px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#219653;color:#fff;font-size:28px;font-weight:900}
+  .status-success h1{margin:0 0 5px}.status-success p{margin:0;color:#476451}
+  .catalog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--brand);color:#fff;padding:14px 18px;border-radius:13px;margin-bottom:14px}
+  .catalog-head h2{margin:0;font-size:1.12rem}
+  .catalog-search{width:min(260px,100%);padding:9px 12px;border:1px solid var(--line);border-radius:9px}
+  .public-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .public-product{min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 12px #18345b0b;display:flex;flex-direction:column}
+  .public-product .photo{display:block;background:#f5f8fd;height:170px;padding:10px}
+  .public-product img{width:100%;height:100%;object-fit:contain;display:block}
+  .public-product .info{padding:12px;display:flex;flex:1;flex-direction:column;gap:7px}
+  .public-product .name{font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+  .public-product .price{font-weight:900;color:#2458a6;font-size:1.08rem;margin-top:auto}
+  .public-product .view{display:block;text-align:center;text-decoration:none;background:var(--brand);color:white;border-radius:9px;padding:8px;font-weight:700;margin-top:4px}
+  .catalog-empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);grid-column:1/-1}
+  @media(max-width:760px){.public-products{grid-template-columns:repeat(2,minmax(0,1fr))}.public-product .photo{height:145px}}
+  @media(max-width:420px){.public-products{gap:9px}.public-product .photo{height:120px}.public-product .info{padding:9px}.status-success{align-items:flex-start;padding:14px}.status-check{width:40px;height:40px;flex-basis:40px;font-size:23px}}
+  .order .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .order ul{margin:8px 0;padding-left:20px}
+  textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:96px}
+  .stage{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .stage select{width:auto}.stage input[type=text]{flex:1;min-width:140px}
+  .chk{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .chk input{width:auto}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}.prow{grid-template-columns:56px minmax(0,1fr)}.prow img{width:56px;height:56px}.prow .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+  <script src="i18n.js"></script>
+</head>
+<body>
+<header>
+  <a href="/">← Tykozone</a>
+  <a href="/seller-panel" style="font-size:.95rem">🏪 Վաճառքի վահանակ</a>
+  <div class="who" id="who" hidden><span id="whoName"></span><button class="btn sm light" id="logout" type="button">Դուրս գալ</button></div>
+  <span id="langSwitch"></span>
+</header>
+<main id="app"><p class="muted">Բեռնվում է…</p></main>
+
+<script>
+// Վաճառողի էջի սեփական մուտքը՝ գլխավոր էջից և «Իմ պատվերները» էջից անկախ (այլ բանալիներ)
+const SESSION_KEY='seller_token_v1', USER_CACHE='seller_user_v1';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n).toLocaleString('en-US').replace(/,/g,' ')+' ֏';
+const token=()=>{try{return localStorage.getItem(SESSION_KEY)}catch(e){return null}};
+const CATS=['Մեջք','Ծունկ և կոճ','Հենակներ','Ոտքեր','Քուն և նստարան'];
+
+async function api(path,method='GET',body){
+  const h={'Content-Type':'application/json'};
+  if(token())h.Authorization='Bearer '+token();
+  const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(d.error||'Սխալ');e.status=r.status;throw e}
+  return d;
+}
+const app=$('#app');
+let state={me:null,tab:'products',products:[],orders:[],editing:null};
+
+function logout(){try{localStorage.removeItem(SESSION_KEY);localStorage.removeItem(USER_CACHE)}catch(e){} location.reload()}
+$('#logout').onclick=logout;
+
+async function boot(){
+  if(!token())return viewAuth('in');
+  try{state.me=await api('/api/seller/me');}
+  catch(e){ if(e.status===401){$('#who').hidden=true;viewAuth('in');return} app.innerHTML='<div class="card"><p class="err">'+esc(e.message)+'</p></div>'; return }
+  $('#who').hidden=false; $('#whoName').textContent=state.me.name||state.me.email;
+  const s=state.me.seller;
+  if(!s)return viewApply();
+  if(s.status==='pending')return viewStatus('Դիմումդ ուղարկված է','Ադմինը շուտով կքննարկի այն։ Հաստատվելուց հետո այստեղ կկարողանաս ավելացնել ապրանքներ։','');
+  if(s.status==='blocked')return viewStatus('Հաշիվը արգելափակված է','Կապնվիր կայքի ադմինի հետ։','bad');
+  await loadAll(); viewDash();
+}
+
+// ---------- Մուտք / գրանցում ----------
+function viewAuth(mode){
+  app.innerHTML=`<div class="card" style="max-width:440px;margin:30px auto">
+    <h1>Վաճառողի էջ</h1><p class="muted">Մուտք գործիր քո Tykozone հաշվով կամ ստեղծիր նորը։</p>
+    <div class="tabs"><button class="tab" data-m="in" aria-selected="${mode==='in'}">Մուտք</button><button class="tab" data-m="up" aria-selected="${mode==='up'}">Գրանցվել</button></div>
+    <form id="af">
+      ${mode==='up'?'<div class="field"><label>Անուն Ազգանուն</label><input name="name" type="text" maxlength="60" autocomplete="name"></div>':''}
+      <div class="field"><label>Էլ. փոստ</label><input name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label>Գաղտնաբառ</label><input name="password" type="password" minlength="6" required autocomplete="${mode==='up'?'new-password':'current-password'}"></div>
+      <button class="btn" style="width:100%" type="submit">${mode==='up'?'Ստեղծել հաշիվ':'Մուտք'}</button>
+      <p class="err" id="ae"></p>
+    </form></div>`;
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>viewAuth(b.dataset.m));
+  $('#af').onsubmit=async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');btn.disabled=true;$('#ae').textContent='';
+    const body={email:f.email.value,password:f.password.value,name:f.name?f.name.value:''};
+    try{
+      if(mode==='up')await api('/api/signup','POST',body);
+      const r=await api('/api/signin','POST',body);
+      localStorage.setItem(SESSION_KEY,r.token);localStorage.setItem(USER_CACHE,JSON.stringify(r.user));
+      boot();
+    }catch(err){$('#ae').textContent=err.message;btn.disabled=false}
+  };
+}
+
+// ---------- Դիմում ----------
+function viewApply(){
+  app.innerHTML=`<div class="card" style="max-width:480px;margin:30px auto">
+    <h1>Դառնալ վաճառող</h1><p class="muted">Լրացրու խանութի տվյալները։ Դիմումը կքննարկվի ադմինի կողմից։</p>
+    <form id="apf">
+      <div class="field"><label>Խանութի անուն</label><input name="shop" type="text" maxlength="60" required></div>
+      <div class="field"><label>Հեռախոս</label><input name="phone" type="tel" placeholder="+374 ..." required></div>
+      <button class="btn" type="submit">Ուղարկել դիմումը</button><p class="err" id="ape"></p>
+    </form></div>`;
+  $('#apf').onsubmit=async e=>{e.preventDefault();const f=e.target;
+    try{await api('/api/seller/apply','POST',{shop:f.shop.value,phone:f.phone.value});boot()}catch(err){$('#ape').textContent=err.message}};
+}
+function viewStatus(t,msg,cls){
+  app.innerHTML=`<div class="status-wrap">
+    <section class="status-success"><div class="status-check" aria-hidden="true">✓</div><div><h1>${esc(t)}</h1><p>${esc(msg)}</p></div></section>
+    <section aria-labelledby="catalogTitle">
+      <div class="catalog-head"><h2 id="catalogTitle">Մեր ապրանքները</h2><input class="catalog-search" id="catalogSearch" type="search" placeholder="Փնտրել ապրանք…" aria-label="Փնտրել ապրանք"></div>
+      <div class="public-products" id="publicProducts"><div class="catalog-empty">Ապրանքները բեռնվում են…</div></div>
+    </section>
+    <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="/#products" style="text-decoration:none">Դիտել բոլոր ապրանքները →</a><button class="btn ghost" id="rf" type="button">Թարմացնել դիմումի կարգավիճակը</button></p>
+  </div>`;
+  $('#rf').onclick=boot;
+  let catalog=[];
+  const draw=()=>{
+    const q=($('#catalogSearch').value||'').trim().toLocaleLowerCase(I18N.locale());
+    const list=catalog.filter(p=>{
+      const nm=I18N.tName(p), cat=I18N.tCat(p.category||'');
+      return (nm+' '+cat+' '+p.name+' '+(p.nameRu||'')+' '+(p.nameEn||'')+' '+(p.category||'')+' '+(p.categoryRu||'')+' '+(p.categoryEn||'')).toLocaleLowerCase(I18N.locale()).includes(q);
+    });
+    $('#publicProducts').innerHTML=list.length?list.map(p=>{
+      const nm=I18N.tName(p), cat=I18N.tCat(p.category||'');
+      return `<article class="public-product">
+      <a class="photo" href="/product?id=${p.id}" aria-label="${t('openProduct')}: ${esc(nm)}"><img src="${esc(p.image||'images/1.svg')}" alt="${esc(nm)}" loading="lazy" onerror="this.src='images/1.svg'"></a>
+      <div class="info"><div class="name">${esc(nm)}</div><div class="muted">${esc(cat)}</div><div class="price">${money(p.price)}</div><a class="view" href="/product?id=${p.id}">${t('details')||'Դիտել ապրանքը'}</a></div>
+    </article>`;
+    }).join(''):`<div class="catalog-empty">${t('nothingFound')||'Այս որոնմամբ ապրանք չգտնվեց։'}</div>`;
+  };
+  $('#catalogSearch').addEventListener('input',draw);
+  window.addEventListener('langchange',draw);
+  fetch('/products.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(items=>{catalog=Array.isArray(items)?items:[];draw()}).catch(()=>{$('#publicProducts').innerHTML=`<div class="catalog-empty">${t('loadFail')||'Ապրանքները չհաջողվեց բեռնել։ Փորձիր թարմացնել էջը։'}</div>`});
+}
+
+// ---------- Կառավարման վահանակ ----------
+async function loadAll(){
+  const [p,o]=await Promise.all([api('/api/seller/products'),api('/api/seller/orders')]);
+  state.products=p;state.orders=o;if(window.I18N)I18N.learnCats(p);
+}
+function viewDash(){
+  const open=state.orders.filter(o=>!o.done&&!o.demo).length;
+  app.innerHTML=`<h1>${esc(state.me.seller.shop)}</h1>
+  <div class="tabs">
+    <button class="tab" data-t="products" aria-selected="${state.tab==='products'}"><span>Ապրանքներ</span> (${state.products.length})</button>
+    <button class="tab" data-t="orders" aria-selected="${state.tab==='orders'}"><span>Պատվերներ</span>${open?` (${open})`:''}</button>
+  </div><div id="pane"></div>`;
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{state.tab=b.dataset.t;state.editing=null;viewDash()});
+  state.tab==='products'?paneProducts():paneOrders();
+}
+window.addEventListener('langchange',()=>{
+  if(state.me && state.me.seller && state.me.seller.status==='approved') viewDash();
+});
+
+function paneProducts(){
+  const pane=$('#pane');
+  const ed=state.editing;
+  const cats=[...new Set([...CATS,...state.products.map(p=>p.category)])];
+  // Վաճառված քանակ և գումար ըստ ապրանքի
+  const sales={};
+  (state.orders||[]).forEach(o=>(o.items||[]).forEach(i=>{
+    const s=sales[i.id]=sales[i.id]||{qty:0,money:0};
+    s.qty+=i.qty; s.money+=i.price*i.qty;
+  }));
+  pane.innerHTML=`<div class="card"><h2>${ed&&ed.id?'Խմբագրել ապրանքը':'Նոր ապրանք'}</h2>
+    <form id="pf">
+      <div class="field"><label>Անուն</label><input name="name" type="text" maxlength="80" required value="${esc(ed?ed.name:'')}"></div>
+      <div class="field"><label>Կատեգորիա</label><input name="category" type="text" list="cats" maxlength="30" required value="${esc(ed?ed.category:'')}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+      <div class="field"><label>Գին (֏)</label><input name="price" type="number" min="1" max="10000000" step="1" required value="${ed?ed.price:''}"></div>
+      <div class="grid2">
+        <div class="field"><label>Հին գին (ընտրովի)</label><input name="oldPrice" type="number" min="1" max="10000000" step="1" value="${ed&&ed.oldPrice?ed.oldPrice:''}"></div>
+        <div class="field"><label>Նկար</label><input id="file" type="file" accept="image/*"></div>
+      </div>
+      ${ed&&ed.id?(()=>{const s=sales[ed.id]||{qty:0,money:0};return `<div class="field" style="background:#f0f7ff;padding:10px 12px;border-radius:10px;border:1px solid #d0e0f5"><div style="display:flex;gap:16px;flex-wrap:wrap"><div><b style="font-size:1.15rem">${s.qty}</b><br><small class="muted">Վաճառված քանակ</small></div><div><b style="font-size:1.15rem">${money(s.money)}</b><br><small class="muted">Կուտակված գումար</small></div></div></div>`;})():''}
+      <div class="field"><label>Իրական քանակ պահեստում (դատարկ = անսահմանափակ)</label><input name="stock" type="number" min="0" max="100000" step="1" placeholder="օր.՝ 20" value="${ed ? (typeof ed.stock==='number' ? ed.stock : '') : '20'}"></div>
+      <div class="field"><label>Ապրանքի նկարագրություն</label><textarea name="description" maxlength="1000" placeholder="Գրիր ապրանքի մասին՝ նյութ, չափսեր, ում համար է, ինչպես օգտագործել…">${esc(ed&&ed.description?ed.description:'')}</textarea></div>
+      <div class="imgrow"><img id="prev" alt="" src="${esc(ed&&ed.image?ed.image:'images/1.svg')}"><div class="muted">Նկարը ավտոմատ փոքրացվում է։ Կարող ես նաև դնել նկարի հասցեն (օր.՝ images/2.jpg, localhost:3000/images/2.jpg կամ https://...)՝<br><input id="imgurl" type="text" placeholder="images/2.jpg կամ https://..." style="margin-top:6px" value="${esc(ed&&/^https:/.test(ed.image||'')?ed.image:'')}"></div></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" name="active" ${!ed||ed.active!==false?'checked':''}> Երևա կայքում</label>
+      <button class="btn" type="submit">${ed&&ed.id?'Պահել':'Ավելացնել'}</button>
+      ${ed?'<button class="btn ghost" type="button" id="cancel" style="margin-left:8px">Չեղարկել</button>':''}
+      <p class="err" id="pe"></p>
+    </form></div>
+    <div class="card"><h2>Իմ ապրանքները</h2><div class="plist" id="pl">${state.products.length?'':'<p class="muted">Դեռ ապրանք չկա։</p>'}</div></div>`;
+
+  let imagePath=ed&&ed.image&&ed.image!=='images/1.svg'?ed.image:'';
+  $('#file').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;$('#pe').textContent='';
+    try{
+      const url=await shrink(f);$('#prev').src=url;
+      const r=await api('/api/seller/image','POST',{data:url});imagePath=r.path;$('#imgurl').value='';
+    }catch(err){$('#pe').textContent=err.message||'Նկարը չբեռնվեց'}
+  };
+  $('#imgurl').oninput=e=>{const v=e.target.value.trim();if(v){imagePath=v;const m=v.match(/(?:^|\/)(images\/[^?#\s]+)/i);$('#prev').src=/^https:/i.test(v)?v:(m?m[1]:v)}};
+  if(ed)$('#cancel').onclick=()=>{state.editing=null;paneProducts()};
+  $('#pf').onsubmit=async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');btn.disabled=true;$('#pe').textContent='';
+    try{
+      await api('/api/seller/products','POST',{id:ed?ed.id:undefined,name:f.name.value,nameRu:ed?ed.nameRu||'':'',nameEn:ed?ed.nameEn||'':'',category:f.category.value,categoryRu:ed?ed.categoryRu||'':'',categoryEn:ed?ed.categoryEn||'':'',descriptionRu:ed?ed.descriptionRu||'':'',descriptionEn:ed?ed.descriptionEn||'':'',price:f.price.value,oldPrice:f.oldPrice.value,stock:f.stock.value,description:f.description.value,image:imagePath,active:f.active.checked});
+      state.editing=null;await loadAll();viewDash();
+    }catch(err){$('#pe').textContent=err.message;btn.disabled=false}
+  };
+  $('#pl').innerHTML+=state.products.map(p=>{
+    const s=sales[p.id]||{qty:0,money:0};
+    const statusTag = p.active===false ? t('hidden') : t('onSite');
+    const stockTag = typeof p.stock==='number'
+      ? (p.stock<=0 ? t('soldOut') : t('leftQty',{n:p.stock}))
+      : t('unlimitedStock');
+    const soldTag = t('soldCount',{n:s.qty});
+    return `<div class="prow ${p.active===false?'off':''}">
+    <img src="${esc(p.image)}" alt="" onerror="this.src='images/1.svg'">
+    <div><div class="nm">${esc((window.I18N&&I18N.tName?I18N.tName(p):p.name))}${p.code?` <span class="tag">${esc(p.code)}</span>`:''}</div><div class="muted">${esc(I18N.tCat(p.category))} · <b>${money(p.price)}</b>${p.oldPrice?` <s>${money(p.oldPrice)}</s>`:''}</div>
+      ${I18N.tDesc(p)?`<div class="muted">${esc(I18N.tDesc(p).slice(0,90))}${I18N.tDesc(p).length>90?'…':''}</div>`:''}<span class="tag ${p.active===false?'red':'green'}">${statusTag}</span> <span class="tag ${typeof p.stock==='number'&&p.stock<=0?'red':'green'}">${stockTag}</span> <span class="tag green">${soldTag}</span> <span class="tag">💰 ${money(s.money)}</span></div>
+    <div class="acts"><button class="btn sm light" data-e="${p.id}">Խմբագրել</button><button class="btn sm ghost" data-v="${p.id}">${p.active===false?'Ցուցադրել':'Թաքցնել'}</button><button class="btn sm danger" data-d="${p.id}">Ջնջել</button></div></div>`;
+  }).join('');
+  $('#pl').onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const id=+(b.dataset.e||b.dataset.v||b.dataset.d),p=state.products.find(x=>x.id===id);if(!p)return;
+    try{
+      if(b.dataset.e){state.editing=p;paneProducts();window.scrollTo({top:0,behavior:'smooth'});return}
+      if(b.dataset.v){await api('/api/seller/products','POST',{...p,active:p.active===false});}
+      if(b.dataset.d){
+        const nm=(window.I18N&&I18N.tName?I18N.tName(p):p.name);
+        const msg = (window.I18N&&I18N.lang!=='hy')
+          ? (I18N.lang==='ru' ? 'Удалить «'+nm+'» товар?' : 'Delete «'+nm+'» product?')
+          : 'Ջնջե՞լ «'+nm+'» ապրանքը։';
+        if(!confirm(msg))return;
+        await api('/api/seller/products','DELETE',{id});
+      }
+      await loadAll();viewDash();
+    }catch(err){alert(err.message)}
+  };
+}
+
+// Նկարը փոքրացնում ենք brauzer-ում (առավելագույնը 800px, JPEG)
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,800/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.82));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Սա նկար չէ'))};
+    img.src=u;
+  });
+}
+
+const STAGES=[['new','Նոր պատվեր'],['processing','Պատրաստվում է'],['shipped','Ուղարկված է'],['delivered','Առաքված է']];
+function paneOrders(){
+  const pane=$('#pane');
+  if(!state.orders.length){pane.innerHTML='<div class="card"><p class="muted">Քո ապրանքների պատվերներ դեռ չկան։</p></div>';return}
+  const tag=o=>o.payment==='paid'?'<span class="tag green">💳 Վճարված է</span>':o.payment==='demo'?'<span class="tag red">🧪 Թեստային վճարում</span>':'<span class="tag">💵 Վճարում ստանալիս</span>';
+  const hasDemo=state.orders.some(o=>o.demo);
+  pane.innerHTML=(hasDemo?'<div class="notice" style="margin-bottom:12px">🧪 Սրանք օրինակելի պատվերներ են՝ իրական պատվերներ դեռ չկան։ Իրական պատվերը երևալուց հետո օրինակները կանհետանան։</div>':'')+state.orders.map(o=>`<div class="order ${o.done?'done':''}">
+    <div class="row"><strong>№${o.id} · ${esc(I18N.tText(o.name))}${o.demo?' <span class="tag">օրինակ</span>':''}</strong><span class="muted">${new Date(o.createdAt).toLocaleString('hy-AM')}</span></div>
+    <div>${tag(o)}</div>
+    <div>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · 📍 ${esc(I18N.tText(o.address))}</div>
+    <ul>${o.items.map(i=>`<li>${esc((window.I18N&&I18N.tName?I18N.tName(i):i.name))} × ${i.qty} — ${money(i.price*i.qty)}</li>`).join('')}</ul>
+    <div class="row"><strong>Քո մասը՝ ${money(o.total)}</strong></div></div>`).join('');
+}
+boot();
+</script>
+</body>
+</html>

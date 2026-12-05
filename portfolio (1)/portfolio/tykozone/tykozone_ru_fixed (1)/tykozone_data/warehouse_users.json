@@ -1,0 +1,14 @@
+{
+  "pahest@tykozone.am": {
+    "salt": "5746fbcee97a44123f8d2aca034c313f",
+    "hash": "b9796cee4a7e4442d119496736e92299d6f8eb371e6e6cfc519ad7ed3e50cf52",
+    "role": "warehouse",
+    "createdAt": "2026-12-05T11:15:45.798Z"
+  },
+  "courier@tykozone.am": {
+    "salt": "8bd2e828f460e9cb1302a7f3699120ec",
+    "hash": "866b3c4a7ca72a4fef40e6095a1c3dd74824eac0d58a6e3a76f895f2168d1000",
+    "role": "courier",
+    "createdAt": "2026-12-05T11:15:45.893Z"
+  }
+}
